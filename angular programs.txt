@@ -485,7 +485,75 @@ Program- Toggle Tasks
  
  
 
- 
+Program: ProductList with Categoy Selection
+===========================================
+  productArr = productData;
+  filteredProducts = productData;
+  selectedCategory: string = 'All';
+  categories;
+  searchText: string = '';
+
+  constructor() {
+    let categoryArr = productData.map((product) => product.category);
+    this.categories = new Set(['All', ...categoryArr]);
+  }
+  onCategoryChange(category: string) {
+    this.selectedCategory = category;
+    if (category === 'All') {
+      this.filteredProducts = productData;
+    } else {
+      this.filteredProducts = productData.filter((product) => product.category == category);
+    }
+  }
+  onSearchPerformed(searchText: string) {
+    console.log('search...', searchText);
+    this.filteredProducts = productData.filter((product) =>
+      product.description.toLowerCase().includes(searchText.toLowerCase()),
+    );
+  }
+  sortAsc() {
+    this.filteredProducts = productData.sort((p1, p2) => p1.price - p2.price);
+  }
+  sortDesc() {
+    this.filteredProducts = productData.sort((p1, p2) => p2.price - p1.price);
+  }
+-------------------------------
+<h3 class="text-center">Product List</h3>
+<div class="container">
+  <div class="row">
+    <div class="col-sm-2">
+      <select [value]="selectedCategory" (change)="onCategoryChange($any($event.target).value)" class="form-control">
+        @for (category of categories; track $index) {
+          <option>{{category}}</option>
+        }
+      </select>
+    </div>
+    <div class="col-sm-7">
+      <input type="search" placeholder="Search..." class="form-control"
+      [value]="searchText" (input)="onSearchPerformed($any($event.target).value)">
+    </div>
+    <div class="col-sm-3">
+      <button class="btn btn-primary" (click)="sortAsc()">Sort Asc</button>
+      <button class="btn btn-secondary mx-1" (click)="sortDesc()">Sort Desc</button>
+    </div>
+  </div>
+  <div class="row my-2">
+    @for (product of filteredProducts; track $index) {
+      <div class="card col-sm-3 my-1">
+        <img src="{{product.image}}" class="card-img-top" alt="..." height="250">
+        <div class="card-body text-center">
+          <h5 class="card-title">{{product.category}}</h5>
+          <p class="card-text text-truncate">{{product.title}}</p>
+          <p class="card-text text-truncate">{{product.description}}</p>
+          <p class="card-text">{{product.price}}</p>
+          <p class="card-text">{{product.rating.rate}}</p>
+          <a href="#" class="btn btn-primary">Buy Now</a>
+        </div>
+      </div>
+    }
+  </div>
+</div>
+
 
 
 
@@ -1150,7 +1218,7 @@ export class ChildComponent {
 
 program-35 : Flipkart Categories
 =================================
-const categories = [
+categoryArr = [
   { label: "Fashion", img_url: "https://static-assets-web.flixcart.com/apex-static/images/svgs/L1Nav/fashion.svg" },
   { label: "Mobiles", img_url: "https://static-assets-web.flixcart.com/apex-static/images/svgs/L1Nav/mobiles.svg" },
   { label: "Electronics", img_url: "https://static-assets-web.flixcart.com/apex-static/images/svgs/L1Nav/electronics.svg" },
@@ -1171,7 +1239,7 @@ categoryArr = [
   { label: "Electronics", img_url: "https://rukminim1.flixcart.com/fk-p-flap/196/196/image/a080ac3397f3612d.png?q=60" },
   { label: "Supercoin", img_url: "https://rukminim1.flixcart.com/fk-p-flap/196/196/image/e476bbcf4677c695.jpg?q=60" }
 ];
-allCategories = [
+categoryArr = [
     { label: 'Grocery', img_url: 'https://rukminim2.flixcart.com/flap/72/72/image/29327f40e9c4d26b.png?q=100' },
     { label: 'Mobile', img_url: 'https://rukminim2.flixcart.com/flap/72/72/image/22fddf3c7da4c4f4.png?q=100' },
     { label: 'Fashion', img_url: 'https://rukminim2.flixcart.com/fk-p-flap/72/72/image/0d75b34f7d8fbcb3.png?q=100' },
@@ -1202,10 +1270,7 @@ allCategories = [
     width:65px;
     height:65px;
 }
-.category div{
-    font-size: 12px;
-    font-weight: 700;
-}
+
 
 
 
@@ -1792,6 +1857,7 @@ import { HttpInterceptorFn } from '@angular/common/http';
 import { retry } from 'rxjs';
 export const retryInterceptor: HttpInterceptorFn = (req, next) => {
   return next(req).pipe(retry(1));
+  // return next(req).pipe(retry({ count: 2, delay: 2000 }));
 };
 
 
@@ -2492,19 +2558,19 @@ export class SignalDemoComponent {
 
 Program: ComputedSignal
 =======================
-items = signal(['Apple', 'Banana', 'Apricot', 'Orange' , 'Mango' , 'Pineapple' , 'Guava' ]);
+fruits = signal(['Apple', 'Banana', 'Apricot', 'Orange', 'Mango', 'Pineapple', 'Guava']);
 searchTerm = signal('');
-filteredItems = computed(() => {
-  const lowerCaseSearchTerm = this.searchTerm().toLowerCase();
-  return this.items().filter(item =>
-    item.toLowerCase().includes(lowerCaseSearchTerm)
-  );
+
+filteredFruits = computed(() => {
+  return this.fruits().filter((fruit) => {
+    return fruit.toLowerCase().includes(this.searchTerm().toLowerCase());
+  });
 });
 ------------
-<input [value]="searchTerm()" (input)="searchTerm.set($event.target.value)" />
+<input [value]="searchTerm()" (input)="searchTerm.set($event.target.value)">
 <ul>
-  @for (item of filteredItems(); track $index) {
-    <li>{{ item }}</li>
+  @for (fruit of filteredFruits(); track $index) {
+    <li>{{fruit}}</li>
   }
 </ul>
 
@@ -2551,6 +2617,30 @@ Program: linkedSignal  Demo
 
 
 
+Program-67 : effects
+====================
+price = signal(500);
+  quantity = signal(1);
+  // Derived State : Automatically re-calculated
+  totalPrice = computed(() => this.price() * this.quantity());
+  constructor() {
+    this.update_quantity();
+  }
+  update_quantity() {
+    // Side Effect : whenever state/signal value changes , this logic will be executed
+    effect(() => {
+      const quantity = this.quantity();
+      sessionStorage.setItem('cartQuantity', String(quantity));
+      console.log('Quantity Saved: ', quantity);
+    });
+  }
+------------------
+<h2>Shopping Cart</h2>
+<p>Price: {{ price() | currency:'INR' }}</p>
+<button class="btn btn-danger" (click)="quantity.update(q=>q+1)">-</button>
+<span class="mx-3">{{quantity()}}</span>
+<button class="btn btn-success" (click)="quantity.update(q=>q+1)">+</button>
+<p>Total Price: {{ totalPrice() | currency:'INR' }}</p>
 
 
 
@@ -2573,9 +2663,6 @@ Program-67 : effects
   destroyEffect() {
     this.userDetailsEffect.destroy()
   }
-  incrementUserId() {
-    this.userId.update(val => val + 1);
-  }
 --------------------------------
 <h3 class="text-center">Let's Learn Signal & Effects</h3>
 <div class="col-sm-4 offset-4">
@@ -2587,7 +2674,7 @@ Program-67 : effects
       <p class="card-text">{{userData().phone}}</p>
       <p class="card-text">{{userData().address.city}}</p>
       <p class="card-text">{{userData().website}}</p>
-      <button class="btn btn-primary" (click)="incrementUserId()">Increment</button>
+      <button class="btn btn-primary" (click)="userId.update(userId=>userId+1)">Increment</button>
       <button class="btn btn-danger mx-2" (click)="destroyEffect()">Destroy Effect</button>
     </div>
   </div>
@@ -2773,48 +2860,48 @@ program-69 : template driven form Example
 
 program-70 : Template Driven form with Validation
 ==================================================
-<h1 class="text-center">Template Driven Form</h1>
-
-<form #myForm="ngForm" (submit)="submitMyForm(myForm)">
-    <div>
-        First Name: <input #fname="ngModel" name="firstName" ngModel required minlength="5" />
-
-        <span class="text-danger" *ngIf="fname.hasError('required') && fname.dirty">FirstName is required</span>
-        <span class="text-danger" *ngIf="fname.hasError('minlength') && fname.dirty">FirstName should have minimum 5
-            characters</span>
+<div class="col-sm-4 offset-4 border border-3 p-3">
+  <form #signupForm="ngForm" (submit)="submitForm(signupForm.value)">
+    <p>
+      FirstName:
+      <input name="firstName" #firstName="ngModel" [(ngModel)]="user.firstName" required minlength="5" />
+      @if(firstName.hasError('required')){
+        <span class="text-danger">FirstName is Required</span>
+      }
+      @if(firstName.hasError('minlength')){
+        <span class="text-danger">FirstName Should have minimum 5 chars</span>
+      }
+    </p>
+    <p>
+      lastName:
+      <input name="lastName" #lastName="ngModel" [(ngModel)]="user.lastName" />
+    </p>
+    <p>
+      Email:
+      <input name="email" #email="ngModel" [(ngModel)]="user.email" />
+    </p>
+    <div ngModelGroup="address">
+      <p>
+        City:
+        <input name="city" #city="ngModel" [(ngModel)]="user.address.city" />
+      </p>
+      <p>
+        State:
+        <input name="state" #state="ngModel" [(ngModel)]="user.address.state" />
+      </p>
+      <p>
+        pincode:
+        <input name="pincode" #pincode="ngModel" [(ngModel)]="user.address.pincode" />
+      </p>
     </div>
-    <div>
-        Last Name: <input #lname="ngModel" name="lastName" ngModel required minlength="5" />
 
-        <span class="text-danger" *ngIf="lname?.errors?.['required'] && lname.dirty">lastName is required</span>
-        <span class="text-danger" *ngIf="lname?.errors?.['minlength'] && lname.dirty">minimum 5 chars</span>
-    </div>
-    <div>
-        Email: <input #email="ngModel" name="email" ngModel required email />
-    </div>
-    <fieldset ngModelGroup="address">
-        <div>
-            Street Name: <input #street="ngModel" name="street" ngModel />
-        </div>
-        <div>
-            City: <input #city="ngModel" name="city" ngModel />
-        </div>
-        <div>
-            PIN: <input #pin="ngModel" name="pin" ngModel />
-        </div>
-    </fieldset>
+    <input type="reset" value="Reset" class="mx-2" />
+    <input type="submit" value="Submit" />
+  </form>
 
-    <button type="submit" [disabled]="myForm.invalid" >Submit</button>
-    <button type="reset">reset</button>
-</form>
+  <pre>{{ signupForm.value | json }}</pre>
 
-<h3>{{myForm.value | json}}</h3>
-
-<h3>{{fname.value}}</h3>
-<div>{{fname.errors | json}}</div>
-<div>{{fname.valid | json}}</div>
-
-<div></div>
+</div>
 
 
 
@@ -3712,8 +3799,7 @@ Program-86 : Counter App using NgRx
 ===================================
 1. Install NgRx Store in the project
     ng add @ngrx/store
-	ng add @ngrx/store@22 --force
-	npm install @ngrx/store@22.0.0-beta.0
+	
    
 2. Create action File (counter.actions.ts)
 	import { createAction } from '@ngrx/store';

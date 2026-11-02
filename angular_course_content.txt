@@ -24,6 +24,7 @@ Angular Course Content
 -Routing
 -Lazy Loading
 -Build & Deploy
+-ESLint
 -NgRx (State management)
 -Angular Material
 -Unit testing 

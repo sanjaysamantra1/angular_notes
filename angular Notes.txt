@@ -511,13 +511,13 @@ Local variables inside For Loop:
 -After Angular 17 ($index,$first,$last,$even,$odd,$count)
 
 
-ngFor trackBy
+@for trackBy
 -------------
 -trackBy is required. It is used to optimize performance by preventing unnecessary change detection runs when the data changes.
 
--ngFor by default tracks list items using object identity. This means that if you build a list of new objects from scratch with the exact same values as the previous list and pass this newly built list to ngFor, Angular will not be able to tell that a given list item is already present or not.
+-@for by default tracks list items using object identity. This means that if you build a list of new objects from scratch with the exact same values as the previous list and pass this newly built list to @for, Angular will not be able to tell that a given list item is already present or not.
 
--NgFor needs to uniquely identify items in the iterable to correctly perform DOM updates when items in the iterable are reordered, new items are added, or existing items are removed.
+-@for needs to uniquely identify items in the iterable to correctly perform DOM updates when items in the iterable are reordered, new items are added, or existing items are removed.
 -In all of these scenarios it is usually desirable to only update the DOM elements associated with the items affected by the change
 
 
@@ -630,7 +630,7 @@ ng-template , ng-container
 ==========================
 -<ng-template> directive represents an Angular template.
 -content of this <ng-template> will contain part of a template, that can be composed together with other templates in order to form the final component template. 
--Angular is already using <ng-template> under the hood in many of the structural directives that we use all the time: ngIf, ngFor and ngSwitch
+-Angular is already using <ng-template> under the hood in many of the structural directives that we use all the time: ngIf, @for and ngSwitch
 
 -It’s a logical container that does not render any extra DOM element.
 -Angular <ng-container> is a grouping element that doesn't interfere with styles or layout because Angular doesn't put it in the DOM.
@@ -650,9 +650,8 @@ only 1 structural directive is allowed per element
 
 ng-content/ Content projection
 ==============================
--Content Projection Allows a component to receive and display content from its parent component using <ng-content>
--Create configurable components. 
--Component with Dynamic Content.
+-Content Projection Allows a child component to receive and display content from its parent component using <ng-content>
+-Create configurable component / Component with Dynamic Content.
 -way to pass HTML (content) from a parent component into a child component’s template.
 -content projection is achieved using <ng-content></ng-content> inside component’s template.
 https://www.freecodecamp.org/news/everything-you-need-to-know-about-ng-template-ng-content-ng-container-and-ngtemplateoutlet-4b7b51223691/
@@ -712,6 +711,7 @@ How to use font-awesome (https://fontawesome.com/v4/icons/)
    
 3. use this in Component HTML to get icon
   <fa-icon [icon]="faStar"></fa-icon>
+  <fa-icon [icon]="faStar" style="color:gold"></fa-icon>
 
 
 
@@ -824,30 +824,30 @@ Custom Directive Assignment
 	
 Angular Pipes
 =============
--Angular Pipes transform the data in templates without changing the original value.
--Pipes are used in template file, pipes take input data and return a transformed value.
+-Angular Pipes transform the values for display in a template.
+-pipes take input data and return a transformed value.
 -Transform strings, currency amounts, dates  etc.
--Pipes are part of CommonModule
-Note : To Use pipes, CommonModule needs to be imported
+-To Use pipes, CommonModule needs to be imported
+-pipe Syntax:
+	{{ value | pipeName : argument1 : argument2 }}
 
-
- ex: {{ 5000 | currency }}    output: $5,000.00
+ex: {{ 5000 | currency }}    output: $5,000.00
             (OR)
 <div [innerHTML]='name | lowercase'></div>
 
 
 -Angular provides built-in pipes,The following are commonly used built-in pipes for data formatting.
-1.lowercase
-2.uppercase
-3.titlecase
-4.currency
-5.date
-6.number / decimal
-7.percent	
-8.json  
-9.keyvalue - Iterate Object
-10.slice
-11.async(Observable)
+1.lowercase  
+2.uppercase     (Order Status , Coupon Code)
+3.titlecase     (Product Name)
+4.currency      (Product price, Invoice )
+5.date		    (Purchase Date)
+6.number        (ratings, distances, measurements)
+7.percent	    (discount, completion rate, upload progress)
+8.json  	    (inspect API response)
+9.keyvalue      (Display Object Properties)
+10.slice		(Display part of a string or Array)
+11.async		(Display Observable or Promise Results)  
 
 
 curreny
@@ -858,6 +858,7 @@ curreny
   <div>{{ salary | currency : 'INR' }}</div>
   <div>{{ salary | currency : '&euro;' }}</div>
   <div>{{ salary | currency : '&yen;' }}</div>
+  <div>{{ salary | currency : '&pound;' }}</div>
   <div>{{ salary | currency : 'USD' : 'code' }}</div>
   <div>{{ salary | currency : 'USD' : 'symbol' }}</div>
     <!-- input | pipeName : argument1 : argument2 -->
@@ -904,7 +905,7 @@ decimal/number
 <div> {{100000000 | number}} </div>
 <div>{{ 12.111222333 | number: "3.2-5" }}</div>
 <div>{{ 12.1 | number: "3.2-5" }}</div>
-<div>{{0.5 | number:'3.2-5'}}</div>
+<div>{{ 0.5 | number:'3.2-5'}}</div>
 
 Use format '3.2-5' : 
 minIntegerDigits = 3 
@@ -947,6 +948,7 @@ slice pipe
 Pipe Chaining
 =============
 -Applying multiple pipes sequentially, where output of one pipe becomes input of the next pipe
+-Synatax: {{ value | firstPipe | secondPipe }}
 
 <div>{{ price | number : '1.2-2' | currency }}</div>
 <div>{{ name | titlecase | slice : 0 : 10 }}</div>
@@ -1137,6 +1139,7 @@ ngOnInit()
 
 ngDoCheck() 
 -Invoked when the change detector of the given component is invoked. 
+-ngDoCheck is invoked when the data in the same component changes.
 -ngOnChanges can't detect if someone changes a property of an object or push an item into array. So ngDoCheck comes to recuse. data changes might be seen in child component UI but ngOnChanges is not being called.
 -By using ngDoCheck, we can monitor changes in complex objects that might not be caught by Angular's default change detection mechanism.
 
@@ -1242,13 +1245,13 @@ ViewContainerRef.createComponent()
 
 Angular Services
 ================
--share logic/data across components
+-Share logic/data across components
 -A Service in Angular is a class used to:
 		Share data between Components.
 		Handle Common Business Logic
 		Call APIs
 		Keep Components Clean
--code Reusability
+-Code Reusability
 	(write once use that in multiple components)
 -Lazily instantiated
 	(Angular only instantiates a service when a component depends on it)
@@ -1271,7 +1274,7 @@ steps to create and use service
 2. use a service in component
    a. import service to component file
    b. create an instance of the service(inside constructor) / Dependency Injection
-   c. using the referrence variale make use of methos and properties from service
+   c. using the referrence variable make use of methos and properties from service
    
 	class MathComponent{
 		constructor(private mathObj : MathService){		
@@ -1356,7 +1359,7 @@ PATCH - Update only specific fields of a resource
 		update password/update mobile number 
 		Partial Update , More Efficient than PUT, Request Body
 
-DELETE - remove a resource/delete a record from DB 
+DELETE - remove a resource/delete a record from Database
 		 Delete an account
 		 Idempotent, No Body
 		 
@@ -1417,7 +1420,7 @@ http status codes
 
 POSTMAN
 =======
--application used to Test APIs.
+-application used to Test APIs
  https://www.postman.com/downloads/
 
 
@@ -1436,6 +1439,8 @@ Free Online REST API for Testing
 10. http://endeavourtech.ddns.net:8095/stockanalytics/stocks/getAllStockFundamentalsJPA
     http://endeavourtech.ddns.net:8095/stockanalytics/swagger-ui/index.html#/
 11. https://httpbin.org/delay/5
+
+
 
 
 Create REST API with json-server
@@ -1473,9 +1478,7 @@ How to use HttpClient
     httpClient = inject(HttpClient);
    
 3. using that referrence variable call httpClient methods(GET,POST,PUT,PATCH,DELETE)
-	this.httpClient.get(this.users_url).subscribe(response => {
-      console.log(response);
-    })   
+	this.httpClient.get(this.users_url)
  
 
 
@@ -1901,7 +1904,8 @@ if user changes country (india-->USA ) ,  state:karnataka (not correct)
 
 Effects
 =======
--Signals are useful because they notify interested consumers when they change. 
+-signal() stores reactive state.
+-computed() derives values from other signal. computed() is used for calculations.
 -An effect is an operation that runs/executes whenever the signals that it reads changes.
  someEffect = effect(() => {
   console.log(`The current count is: ${count()}`);
@@ -1937,6 +1941,8 @@ https://pasquale-favella.github.io/blog/16
 
 
 
+
+
 Signal Assignment
 =================
 -Declare a signal to maintain array of todos
@@ -1959,6 +1965,7 @@ Forms in Angular
 
 1. Template driven
 2. Model Driven Form / Reactive Form
+3. Signal Form
 
 
 Template Driven Forms Features
@@ -2006,16 +2013,16 @@ Template Driven Form
 
 2. view/HTML File-
    a. use 'ngForm' with form's template reference variable
-      <form #myForm="ngForm" ></form>
+      <form #signupForm="ngForm" ></form>
 	  
-   b. Use ngModel with every input field 
-      <input name="firstName" ngModel /> 
+   b. Use ngModel with inputfields's template reference variable
+      <input name="firstName" #firstName="ngModel" [(ngModel)]="user.firstName" />
    
    c. use 'ngModelGroup' to group multiple fields
 	 <div ngModelGroup="address">...</div>
 
 3. Receive the data in component class from our form
-   <form #myForm="ngForm" (submit)="printFormData(myForm)"></form>
+   <form #signupForm="ngForm" (submit)="printFormData(signupForm)"></form>
    
    printFormData(formInfo) {
 		console.log(formInfo.value);
@@ -2058,8 +2065,8 @@ Reset the form
 --------------
 <button type="reset">reset</button>
 	(OR)
-<form #myForm="ngForm" (reset)="reset(myForm)">
-reset(myForm :NgForm) {
+<form #myForm="@form" (reset)="reset(myForm)">
+reset(myForm :@form) {
   console.log('Do Something...');
   myForm.resetForm();
 }
@@ -2154,8 +2161,8 @@ loginForm = new FormGroup({
 With FormBuilder
 ================
 1. inject FormBuilder into our component class
-    constructor(private formBuilder: FormBuilder) {
-	}
+    formBuilder = inject(FormBuilder);
+
 2. loginForm = this.formBuilder.group({
 	  email: [''],
 	  password: [''],
@@ -2756,12 +2763,12 @@ Deploy Angular Application in GitHub
 
   
 Unit Testing Using vitest
-==========================
+=========================
 -Unit Testing is a type of software testing where individual units or components of a software are tested. 
 -The purpose is to validate that each unit of the software code performs as expected. 
 -Unit Testing is done during the development (coding phase) of an application by the developers. 
 -Unit Tests isolate a section of code and verify its correctness. 
--A unit may be an individual function ,block, component, pipe , or directive, service.
+-A unit may be an individual function ,block, component, pipe , directive, or service.
  
 
 -vitest testing framework powered by Vite (https://vitest.dev/guide/)
@@ -2802,6 +2809,7 @@ toBeInstanceOf(Array);
 
 
 
+
 Set-up & tear-down 
 ------------------
 beforeAll()    1
@@ -2821,9 +2829,9 @@ Spy & Stub
 ==========
 Spy: Used to track calls to a function without altering its actual behavior.
 	 Watches a real function (track calls, arguments , return values)
-	 vi.spyOn(obj, 'greet'); // spy
+	 greetSpy = vi.spyOn(obj, 'greet'); // spy
 	 
-Stub: Replaces a function with a fake implementation
+Stub: Replaces a function with a fake/dummy implementation
       vi.spyOn(obj, 'greet').and.returnValue("Stubbed greeting!"); // stub
 	  vi.spyOn(obj, 'greet').mockResolvedValue([ {}, {}])
 
@@ -2863,7 +2871,7 @@ describe('fetchData functionality', () => {
 
 Stub
 ====
--stub is a function/object that replaces the actual behavior of a unit with a fixed response.
+-stub is a function/object that replaces the actual behavior of a unit with a dummy/mocked response.
 -stub avoids calling the real implementation by overriding the original function with our custom implementation.
 -Allows to control the function behavior entirely.
 	Replaces the original function with:
@@ -2883,9 +2891,12 @@ Stub
 
 
 
+ESLint
+======
+-ESLint is a static code analysis tool for identifying problematic code present in JavaScript/Typescript code.
+-It Examines and list down the errors , bad practices, style issues present in our project.
 
-
-
+ng lint
 
 
 
@@ -2921,134 +2932,31 @@ AngularJs vs angular
 
 
 
-Angular-4
----------
--a lot of improvements made to reduce the size of the AOT (Ahead-of-time) compiler generated code.
--In Angular 2 only TypeScript 1.8 version was supported, whereas, in Angular 4, it supports TypeScript 2.1 and TypeScript 2.2.
--The Animation features are separated from @angular/core package and added to @angular/animations.
--along with *ngif, we can use else block as well.
--Supports for email validator
+
+
+Angular-20
+==========
+-linkedSignals()   toSignal()
+-NgIf  NgFor  NgSwitch were deprecated
 
 
 
-Angular-5
----------
--Build Optimizer
--inputs:[],outputs:[] instead of @input,@output
--HttpClient instead of Http
--preserveWhitespace : false
--No need of i18n(Internationalization) polyfills (Internationalized date & currency pipe)
--exportAs
--supports TypeScript 2.3 
--titlecase pipe
-
-
-Angular-6
-----------
--Typescript 2.7.x supports
--ng add(added in angular-6)(install and download new packages)
--ng update (added in angular-6)(update and upgrade your packages)
--Declaring the providers:[] inside the service itself
--instead of <template>, we now use <ng-template>
-
-
-Angular-7
----------
--TypeScript 3.1
--CLI prompts
-	a. Do you want Routing
-	b. css/scss/LESS
--Drag/drop module
--Angular Material & CDK (Component Development Kit)
--Virtual Scrolling (loads and unloads items from the DOM depending upon visible parts of lists)
--life-cycle hook (ngDoBootstrap) and interface (DoBootstrap) got added.
- Hook for manual bootstrapping of the application instead of using bootstrap array in @NgModule
+Angular-21
+==========
+-Zoneless default : New applications omit zone.js
+-Vitest became stable & default testing framework
+-Signal Form 
+-AI Tooling 
 
 
 
-Angular-8
-----------
--Supports Typescript 3.4
--IVY Engine (new rendering engine that will produce smaller bundle sizes)
--preview of Ivy available (ng new angular-project --enable-ivy)
--Supports Web Workers
--Improved Lazy loading. dynamic import.
-  { path: '/student', loadChildren: () => import('./student/student.module').then(s => s.StudentModule) }  
--Improvement of ngUpgrade.
- the ng build, ng test and ng run are equipped by 3rd-party libraries and tool
--The ViewChild and ContentChild decorators now must have a new option called static.
-  
-
-Angular-9
----------
--Typescript 3.7
--Optional chaining operator ( ?. )
--nullish coalescing operator (??)  
--improved NgStyle and NgClass
--CSS Custom Properties support
--The ViewChild and ContentChild decorators will have {static:false} bydefault.
+Angular-22
+==========
+-OnPush default 
+-@Service()
+-typescript 6 suuport
 
 
-Angular-10
-----------
--Language support
--New default Browser Configuration
--Warning about commonJS imports
--Optional stricter setting - 'ng new --strict'
--Typescript 3.9
--TSLIB 2.0 & TSLINT v6
--Default bundle budget drop to 75%
-
-
-Angular-11
-----------
--Hot Module Replacement
- ng serve --hmr
--Automatic Inlining of Fonts
--Webpack 5 Support
--TSLint to ESLint
-
-
-Angular-14
-----------
--Standalone Components
--Strictly Typed Forms
--Angular CLI Auto-Completion
--Angular DevTools
-
-
-Angular-15
-----------
--Standalone components are stable
--NgOptimizedImage directive stable
--Better Stack Traces
-
-
-angular-17 https://www.geeksforgeeks.org/angular-17-whats-new/
-----------
--Typescript 5.2
--Deferrable views
-	@defer {
-	  <large-component />
-	}
--New built-in control flow,  @if() @else()
--View Transition API
--Server-Side Rendering
-
-
-angular-18
-----------
--New official documentation website
- angular.io  -->  https://angular.dev/tutorials/learn-angular
--Stable @defer()
--Material 3 graduated to stable in v18
--TypeScript 5.4
--redirects as functions
- {path:'',reDirectTo:'/home'}
- {path:'',reDirectTo:()=>{}}
--Signal APIs
--output()
-  new EventEmitter()  -->  new Output()  
 
 
 
@@ -3065,8 +2973,6 @@ ShadowDom
 -Shadow DOM allows hidden DOM trees to be attached to elements in the regular DOM tree -shadow DOM tree starts with a shadow root.					
 -ShadowDom isolates the DOM,so the DOM of the component is a separate element which won’t appear in a global DOM. 
 -ShadowDom helps in scoping of the CSS,which means styles created inside the single Shadow DOM element are isolated and stays in the scope of that Shadow DOM. 
-
-
 
 
 Virtual DOM
@@ -3089,6 +2995,7 @@ to avoid re-rendering for every single element change.
 -Virtual DOM is creating a copy of the whole DOM object.
 -Shadow DOM creates small pieces of the DOM object which has their own, 
 isolated scope for the element they represent.
+
 
 
 
@@ -3420,7 +3327,7 @@ Angular application Performance Improvement
 1. Avoid Heavy Logic in Templates
    <div>{{ calculateTotal() }}</div>
 
-2. use trackBy with ngFor 
+2. use trackBy with @for 
    -without trackBy, angular re-renders the whole list when an item changes in the list, 
    -use trackBy to optimize rendering.
    @for (item of statesArr;track $index){}	
